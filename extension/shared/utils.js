@@ -96,6 +96,43 @@ export function toIsoDate(value, fallback = new Date()) {
   return fallback ? toIsoDate(fallback, null) : '';
 }
 
+export function normalizeTime(value) {
+  const text = safeText(value);
+  if (!text) return '';
+
+  const direct = text.match(/^([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/);
+  if (direct) {
+    return `${direct[1].padStart(2, '0')}:${direct[2]}`;
+  }
+
+  const amPm = text.match(/^(\d{1,2})(?::([0-5]\d))?\s*(am|pm)$/i);
+  if (amPm) {
+    let hours = Number(amPm[1]);
+    const minutes = amPm[2] || '00';
+    const period = amPm[3].toLowerCase();
+    if (period === 'pm' && hours < 12) hours += 12;
+    if (period === 'am' && hours === 12) hours = 0;
+    if (hours >= 0 && hours <= 23) return `${String(hours).padStart(2, '0')}:${minutes}`;
+  }
+
+  return '';
+}
+
+export function toTimeValue(value, fallback = '') {
+  const normalized = normalizeTime(value);
+  if (normalized) return normalized;
+  if (!value && value !== 0) return fallback;
+
+  const maybeTimestamp = /^\d+$/.test(String(value)) ? Number(value) : NaN;
+  const parsed = value instanceof Date
+    ? value
+    : Number.isFinite(maybeTimestamp) && String(value).length >= 12
+      ? new Date(maybeTimestamp)
+      : new Date(value);
+  if (Number.isNaN(parsed.getTime())) return fallback;
+  return `${String(parsed.getHours()).padStart(2, '0')}:${String(parsed.getMinutes()).padStart(2, '0')}`;
+}
+
 export function daysSince(dateValue, now = new Date()) {
   const date = new Date(`${toIsoDate(dateValue)}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return 0;

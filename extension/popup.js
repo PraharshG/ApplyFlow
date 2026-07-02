@@ -18,6 +18,7 @@ for (const status of APPLICATION_STATUSES) {
 }
 
 form.elements.appliedAt.value = new Date().toISOString().slice(0, 10);
+form.elements.appliedTime.value = currentTimeValue();
 statusSelect.value = 'applied';
 
 captureButton.addEventListener('click', async () => {
@@ -60,6 +61,7 @@ function readForm() {
   return {
     jobId: form.elements.jobId.value,
     appliedAt: form.elements.appliedAt.value,
+    appliedTime: form.elements.appliedTime.value,
     role: form.elements.role.value,
     company: form.elements.company.value,
     companyLocation: form.elements.companyLocation.value,
@@ -70,6 +72,7 @@ function readForm() {
     status: form.elements.status.value,
     contact: form.elements.contact.value,
     resumeVariant: form.elements.resumeVariant.value,
+    coverLetterVariant: form.elements.coverLetterVariant.value,
     keywords: form.elements.keywords.value,
     notes: form.elements.notes.value
   };
@@ -79,6 +82,7 @@ function fillForm(application) {
   const fields = [
     'jobId',
     'appliedAt',
+    'appliedTime',
     'role',
     'company',
     'companyLocation',
@@ -89,6 +93,7 @@ function fillForm(application) {
     'status',
     'contact',
     'resumeVariant',
+    'coverLetterVariant',
     'notes'
   ];
   for (const field of fields) {
@@ -125,4 +130,9 @@ function setStatus(message, kind = '') {
 
 function labelize(value) {
   return value.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function currentTimeValue() {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 }

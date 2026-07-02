@@ -44,6 +44,7 @@ export const CSV_FIELDS = [
   'id',
   'jobId',
   'appliedAt',
+  'appliedTime',
   'role',
   'company',
   'companyLocation',

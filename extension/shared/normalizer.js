@@ -4,6 +4,7 @@ import {
   createId,
   getDomain,
   normalizeWhitespace,
+  normalizeTime,
   parseSalaryNumber,
   slugText,
   toArray,
@@ -15,6 +16,7 @@ import {
 const DEFAULT_APPLICATION = {
   jobId: '',
   appliedAt: '',
+  appliedTime: '',
   role: '',
   company: '',
   companyLocation: '',
@@ -43,6 +45,7 @@ export function normalizeApplication(input = {}, existing = {}) {
     id: normalizeWhitespace(merged.id) || createId('app'),
     jobId: normalizeWhitespace(merged.jobId),
     appliedAt: toIsoDate(merged.appliedAt || timestamp),
+    appliedTime: normalizeTime(merged.appliedTime),
     role: normalizeWhitespace(merged.role),
     company: normalizeWhitespace(merged.company),
     companyLocation: normalizeWhitespace(merged.companyLocation),

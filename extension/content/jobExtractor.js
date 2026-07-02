@@ -9,6 +9,7 @@
     return {
       jobId: structured.jobId || meta.jobId || extractJobIdFromUrl(sourceUrl),
       appliedAt: new Date().toISOString().slice(0, 10),
+      appliedTime: currentTimeValue(),
       role: structured.role || meta.role || titleDetails.role,
       company: structured.company || meta.company || titleDetails.company,
       companyLocation: structured.companyLocation || meta.companyLocation || '',
@@ -185,6 +186,11 @@
     if (!Number.isFinite(number)) return null;
     if (/\bk\b/.test(raw) || (number < 1000 && /\$|usd|salary|base/.test(raw))) number *= 1000;
     return Math.round(number);
+  }
+
+  function currentTimeValue() {
+    const now = new Date();
+    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   }
 
   function inferKeywords(text) {

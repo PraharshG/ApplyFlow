@@ -10,13 +10,13 @@ The extension is not published on the Chrome Web Store. It is designed to be loa
 - Save and edit application records locally in `chrome.storage.local`.
 - Sync Gmail application confirmations through Chrome Identity and the Gmail API after you configure your own Google OAuth client.
 - Export all records as CSV or JSON; import JSON backups back into the local store.
-- View dashboard analytics for pipeline status, response rate, follow-ups, stale applications, source effectiveness, salary ranges, locations, companies, and role keywords.
+- View dashboard analytics for pipeline status, response rate, follow-ups, stale applications, source effectiveness, salary ranges, locations, companies, role keywords, variant performance, timing, keyword gaps, and market clusters.
 
 ## Tracked Data
 
 Each application stores:
 
-- `id`, `jobId`, `appliedAt`
+- `id`, `jobId`, `appliedAt`, `appliedTime`
 - `role`, `company`, `companyLocation`
 - `salaryMin`, `salaryMax`, `salaryCurrency`
 - `sourceUrl`, `sourceDomain`
@@ -120,6 +120,8 @@ Capture a job from a website:
 4. Review or edit the detected fields.
 5. Click Save Application.
 
+Add resume and cover-letter variant names when you want ApplyFlow to compare which materials produce better response rates.
+
 Use Gmail sync:
 
 1. Finish the Gmail setup above.
@@ -145,16 +147,21 @@ The dashboard currently computes:
 - Stale active applications after your configured threshold.
 - Salary midpoint summary.
 - Top locations, companies, and role keywords.
+- Resume variant response rates and offer counts.
+- Cover-letter variant response rates and offer counts.
+- Best weekdays and time bands to apply.
+- Keyword gaps between response-positive and no-response applications.
+- Follow-up recommendations grouped by company/contact.
+- Duplicate company saturation warnings.
+- Market map clusters by location, salary band, and role family.
 
 Future analytics worth adding:
 
-- Resume variant response rates.
-- Cover-letter variant performance.
-- Best weekdays and times to apply.
-- Keyword gaps between high-response and no-response jobs.
-- Recruiter/company follow-up timing recommendations.
-- Duplicate company saturation warnings.
-- Market map by location, salary band, and role family.
+- Trend comparisons between the current month and previous months.
+- Source quality over time, not just lifetime performance.
+- Suggested weekly application targets based on response goals.
+- Interview conversion rates by role family and company type.
+- Offer probability estimates once enough historical outcomes exist.
 
 ## Architecture
 
@@ -195,7 +202,6 @@ Useful docs:
 
 - Add richer job-board-specific extractors for LinkedIn, Greenhouse, Lever, Workday, Indeed, Ashby, and company ATS pages.
 - Add inline application editing beyond status and notes.
-- Add resume and cover-letter variant tracking in the popup/dashboard.
 - Add dashboard charts with trend comparisons.
 - Add optional local file-backed storage using browser file picker APIs.
 - Add Outlook support through a separate provider adapter.

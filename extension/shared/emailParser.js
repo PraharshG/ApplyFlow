@@ -1,5 +1,5 @@
 import { normalizeApplication } from './normalizer.js';
-import { getDomain, normalizeWhitespace, parseSalaryRange, safeText, toIsoDate, unique } from './utils.js';
+import { getDomain, normalizeWhitespace, parseSalaryRange, safeText, toIsoDate, toTimeValue, unique } from './utils.js';
 
 const APPLICATION_SIGNALS = [
   /thank you for applying/i,
@@ -74,6 +74,7 @@ export function parseConfirmationText({ messageId = '', subject = '', from = '',
   return normalizeApplication({
     jobId,
     appliedAt: toIsoDate(date),
+    appliedTime: toTimeValue(date),
     role,
     company: cleanCompany(company),
     companyLocation,

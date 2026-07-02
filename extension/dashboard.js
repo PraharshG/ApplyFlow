@@ -33,6 +33,12 @@ const nodes = {
   sourceList: document.querySelector('#sourceList'),
   funnelList: document.querySelector('#funnelList'),
   keywordList: document.querySelector('#keywordList'),
+  variantList: document.querySelector('#variantList'),
+  timingList: document.querySelector('#timingList'),
+  keywordGapList: document.querySelector('#keywordGapList'),
+  followUpList: document.querySelector('#followUpList'),
+  saturationList: document.querySelector('#saturationList'),
+  marketMapList: document.querySelector('#marketMapList'),
   syncGmailButton: document.querySelector('#syncGmailButton'),
   optionsButton: document.querySelector('#optionsButton'),
   exportCsvButton: document.querySelector('#exportCsvButton'),
@@ -146,6 +152,12 @@ function render() {
   renderBarList(nodes.sourceList, analytics.bySource, (item) => `${item.label} (${item.responseRate}%)`);
   renderBarList(nodes.funnelList, analytics.funnel.filter((item) => item.count), (item) => labelize(item.status));
   renderKeywords(analytics.topKeywords);
+  renderVariantPerformance(analytics.variantPerformance);
+  renderTiming(analytics.timing);
+  renderKeywordGaps(analytics.keywordGaps);
+  renderFollowUps(analytics.followUpRecommendations);
+  renderSaturation(analytics.companySaturation);
+  renderMarketMap(analytics.marketMap);
 }
 
 function getFilteredApplications() {
@@ -158,6 +170,8 @@ function getFilteredApplications() {
       application.companyLocation,
       application.sourceDomain,
       application.status,
+      application.resumeVariant,
+      application.coverLetterVariant,
       application.notes,
       ...(application.keywords || [])
     ].join(' ').toLowerCase();
@@ -177,10 +191,14 @@ function renderTable(applications) {
         <strong>${escapeHtml(application.role || 'Untitled role')}</strong><br>
         <span class="muted">${escapeHtml(application.company || 'Unknown company')}</span>
       </td>
-      <td>${escapeHtml(application.appliedAt || '')}</td>
+      <td>
+        ${escapeHtml(application.appliedAt || '')}<br>
+        <span class="muted">${escapeHtml(application.appliedTime || '')}</span>
+      </td>
       <td>${escapeHtml(application.companyLocation || '')}</td>
       <td>${formatSalary(application)}</td>
       <td>${renderSource(application)}</td>
+      <td>${renderVariants(application)}</td>
       <td>
         <select data-field="status" class="table-input">
           ${APPLICATION_STATUSES.map((status) => `
@@ -207,6 +225,7 @@ function renderTable(applications) {
             <th>Location</th>
             <th>Salary</th>
             <th>Source</th>
+            <th>Variants</th>
             <th>Status</th>
             <th>Notes</th>
             <th></th>
@@ -253,6 +272,115 @@ function renderKeywords(items) {
       pill.className = 'pill';
       pill.textContent = `${item.label} ${item.count}`;
       return pill;
+    })
+  );
+}
+
+function renderVariantPerformance(variantPerformance) {
+  const rows = [
+    ...variantPerformance.resume.map((item) => ({
+      title: `Resume: ${item.label}`,
+      meta: `${item.responseRate}% response across ${item.count}; ${item.offers} offer${item.offers === 1 ? '' : 's'}`
+    })),
+    ...variantPerformance.coverLetter.map((item) => ({
+      title: `Cover letter: ${item.label}`,
+      meta: `${item.responseRate}% response across ${item.count}; ${item.offers} offer${item.offers === 1 ? '' : 's'}`
+    }))
+  ];
+  renderDetailList(nodes.variantList, rows, 'Add resume or cover-letter variant names to compare performance.');
+}
+
+function renderTiming(timing) {
+  const rows = [];
+  if (timing.bestWeekday) {
+    rows.push({
+      title: `Best weekday: ${timing.bestWeekday.label}`,
+      meta: `${timing.bestWeekday.responseRate}% response across ${timing.bestWeekday.count}`
+    });
+  }
+  if (timing.bestTimeBand) {
+    rows.push({
+      title: `Best time: ${timing.bestTimeBand.label}`,
+      meta: `${timing.bestTimeBand.responseRate}% response across ${timing.bestTimeBand.count}`
+    });
+  }
+  const topWeekdays = timing.weekdays
+    .filter((item) => item.count)
+    .sort((a, b) => b.responseRate - a.responseRate || b.count - a.count)
+    .slice(0, 2)
+    .map((item) => ({
+      title: item.label,
+      meta: `${item.count} applied; ${item.responseRate}% response`
+    }));
+  renderDetailList(nodes.timingList, [...rows, ...topWeekdays], 'Add applied times to unlock timing recommendations.');
+}
+
+function renderKeywordGaps(keywordGaps) {
+  const rows = [
+    ...keywordGaps.responseSignals.map((item) => ({
+      title: `Signal: ${item.label}`,
+      meta: `${item.responseCount} response-positive vs ${item.noResponseCount} no-response`
+    })),
+    ...keywordGaps.noResponseSignals.map((item) => ({
+      title: `Watch: ${item.label}`,
+      meta: `${item.noResponseCount} no-response vs ${item.responseCount} response-positive`
+    }))
+  ];
+  renderDetailList(nodes.keywordGapList, rows, 'More responded and no-response applications will reveal keyword gaps.');
+}
+
+function renderFollowUps(recommendations) {
+  renderDetailList(
+    nodes.followUpList,
+    recommendations.map((item) => ({
+      title: `${item.action}: ${item.company}`,
+      meta: `${item.count} role${item.count === 1 ? '' : 's'}, oldest ${item.oldestAgeDays} days${item.contact ? `, ${item.contact}` : ''}`
+    })),
+    'No follow-ups due.'
+  );
+}
+
+function renderSaturation(items) {
+  renderDetailList(
+    nodes.saturationList,
+    items.map((item) => ({
+      title: item.label,
+      meta: `${item.percentage}% of pipeline; ${item.active} active, ${item.responses} responses`
+    })),
+    'No company concentration warnings.'
+  );
+}
+
+function renderMarketMap(items) {
+  renderDetailList(
+    nodes.marketMapList,
+    items.map((item) => ({
+      title: item.label,
+      meta: `${item.count} role${item.count === 1 ? '' : 's'}; ${item.responseRate}% response${item.averageSalary ? `; avg ${formatCurrency(item.averageSalary)}` : ''}`
+    })),
+    'Add location and salary data to build a market map.'
+  );
+}
+
+function renderDetailList(node, rows, emptyText) {
+  if (!rows.length) {
+    const item = document.createElement('li');
+    item.className = 'detail-row muted';
+    item.textContent = emptyText;
+    node.replaceChildren(item);
+    return;
+  }
+
+  node.replaceChildren(
+    ...rows.slice(0, 8).map((row) => {
+      const item = document.createElement('li');
+      item.className = 'detail-row';
+      const title = document.createElement('strong');
+      title.textContent = row.title;
+      const meta = document.createElement('span');
+      meta.textContent = row.meta;
+      item.append(title, meta);
+      return item;
     })
   );
 }
@@ -313,8 +441,24 @@ function renderSource(application) {
   return `<a href="${escapeHtml(application.sourceUrl)}" target="_blank" rel="noreferrer">${label}</a>`;
 }
 
+function renderVariants(application) {
+  const rows = [
+    application.resumeVariant ? `Resume: ${escapeHtml(application.resumeVariant)}` : '',
+    application.coverLetterVariant ? `Cover: ${escapeHtml(application.coverLetterVariant)}` : ''
+  ].filter(Boolean);
+  return rows.length ? rows.join('<br>') : '';
+}
+
 function number(value) {
   return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(value);
+}
+
+function formatCurrency(value) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0
+  }).format(value);
 }
 
 function labelize(value) {

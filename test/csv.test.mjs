@@ -18,7 +18,7 @@ test('exports applications with stable headers', () => {
   }]);
 
   const lines = csv.trim().split('\n');
-  assert.ok(lines[0].startsWith('id,jobId,appliedAt,role,company'));
+  assert.ok(lines[0].startsWith('id,jobId,appliedAt,appliedTime,role,company'));
   assert.ok(lines[1].includes('"Engineer, Platform"'));
   assert.ok(lines[1].includes('"He said ""yes"""'));
 });

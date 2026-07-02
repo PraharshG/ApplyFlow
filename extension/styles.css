@@ -266,7 +266,7 @@ textarea {
 
 table {
   width: 100%;
-  min-width: 920px;
+  min-width: 1080px;
   border-collapse: collapse;
   background: var(--surface);
 }
@@ -368,6 +368,33 @@ tr:last-child td {
   padding: 5px 8px;
   color: var(--muted);
   font-size: 12px;
+}
+
+.detail-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-row {
+  display: grid;
+  gap: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfb;
+  padding: 8px 10px;
+}
+
+.detail-row strong {
+  font-size: 13px;
+}
+
+.detail-row span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
 }
 
 .options-grid {

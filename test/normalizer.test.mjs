@@ -5,6 +5,7 @@ import { mergeApplications, normalizeApplication } from '../extension/shared/nor
 test('normalizes application fields and canonicalizes source URLs', () => {
   const application = normalizeApplication({
     appliedAt: '2026-07-01',
+    appliedTime: '9:05 pm',
     role: '  Senior Software Engineer  ',
     company: ' Acme ',
     salaryMin: '$120k',
@@ -14,6 +15,7 @@ test('normalizes application fields and canonicalizes source URLs', () => {
   });
 
   assert.equal(application.role, 'Senior Software Engineer');
+  assert.equal(application.appliedTime, '21:05');
   assert.equal(application.company, 'Acme');
   assert.equal(application.salaryMin, 120000);
   assert.equal(application.salaryMax, 150000);
