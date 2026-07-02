@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ApplyFlow Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand-mark">AF</div>
+        <div>
+          <h1>ApplyFlow</h1>
+          <p id="dashboardSubtitle">0 applications</p>
+        </div>
+        <div class="spacer"></div>
+        <button id="syncGmailButton" type="button">Sync Gmail</button>
+        <button id="optionsButton" type="button">Options</button>
+      </header>
+
+      <p id="statusLine" class="status-line">Ready.</p>
+
+      <section class="dashboard-grid" aria-label="Pipeline metrics">
+        <div class="panel metric">
+          <span>Total</span>
+          <strong id="metricTotal">0</strong>
+        </div>
+        <div class="panel metric">
+          <span>Active</span>
+          <strong id="metricActive">0</strong>
+        </div>
+        <div class="panel metric">
+          <span>Response Rate</span>
+          <strong id="metricResponse">0%</strong>
+        </div>
+        <div class="panel metric">
+          <span>Follow-Ups</span>
+          <strong id="metricFollowups">0</strong>
+        </div>
+      </section>
+
+      <section class="layout-grid">
+        <div class="panel">
+          <div class="panel-body">
+            <div class="section-title">
+              <h2>Applications</h2>
+              <span id="filteredCount" class="muted small"></span>
+            </div>
+            <div class="controls">
+              <input id="searchInput" type="search" placeholder="Search role, company, notes">
+              <select id="statusFilter"></select>
+              <select id="sourceFilter"></select>
+              <button id="exportCsvButton" type="button">CSV</button>
+              <button id="exportJsonButton" type="button">JSON</button>
+              <button id="importJsonButton" type="button">Import</button>
+              <input id="importFileInput" type="file" accept="application/json,.json" hidden>
+            </div>
+            <div id="tableMount"></div>
+          </div>
+        </div>
+
+        <aside class="form-grid">
+          <section class="panel">
+            <div class="panel-body">
+              <div class="section-title">
+                <h3>Insights</h3>
+              </div>
+              <ul id="insightList" class="insight-list"></ul>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-body">
+              <div class="section-title">
+                <h3>Source Effectiveness</h3>
+              </div>
+              <ul id="sourceList" class="bar-list"></ul>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-body">
+              <div class="section-title">
+                <h3>Pipeline Funnel</h3>
+              </div>
+              <ul id="funnelList" class="bar-list"></ul>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-body">
+              <div class="section-title">
+                <h3>Role Keywords</h3>
+              </div>
+              <div id="keywordList" class="pill-list"></div>
+            </div>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <script type="module" src="dashboard.js"></script>
+  </body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ApplyFlow</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="popup-shell">
+      <header class="topbar">
+        <div class="brand-mark">AF</div>
+        <div>
+          <h1>ApplyFlow</h1>
+          <p>Local job tracker</p>
+        </div>
+        <div class="spacer"></div>
+        <button id="optionsButton" class="ghost" type="button">Options</button>
+      </header>
+
+      <div class="toolbar">
+        <button id="captureButton" class="primary" type="button">Capture Page</button>
+        <button id="syncButton" type="button">Sync Gmail</button>
+        <button id="dashboardButton" type="button">Dashboard</button>
+      </div>
+
+      <p id="statusLine" class="status-line">Ready.</p>
+
+      <form id="jobForm" class="form-grid">
+        <label>
+          Role
+          <input name="role" autocomplete="off" required>
+        </label>
+        <label>
+          Company
+          <input name="company" autocomplete="off" required>
+        </label>
+        <div class="field-grid">
+          <label>
+            Applied
+            <input name="appliedAt" type="date" required>
+          </label>
+          <label>
+            Status
+            <select name="status"></select>
+          </label>
+        </div>
+        <label>
+          Location
+          <input name="companyLocation" autocomplete="off">
+        </label>
+        <div class="field-grid">
+          <label>
+            Salary Min
+            <input name="salaryMin" type="number" min="0" step="1000">
+          </label>
+          <label>
+            Salary Max
+            <input name="salaryMax" type="number" min="0" step="1000">
+          </label>
+        </div>
+        <div class="field-grid">
+          <label>
+            Currency
+            <input name="salaryCurrency" value="USD" autocomplete="off">
+          </label>
+          <label>
+            Job ID
+            <input name="jobId" autocomplete="off">
+          </label>
+        </div>
+        <label>
+          Source URL
+          <input name="sourceUrl" type="url" autocomplete="off">
+        </label>
+        <div class="field-grid">
+          <label>
+            Contact
+            <input name="contact" autocomplete="off">
+          </label>
+          <label>
+            Resume
+            <input name="resumeVariant" autocomplete="off">
+          </label>
+        </div>
+        <label>
+          Keywords
+          <input name="keywords" autocomplete="off" placeholder="frontend, remote, react">
+        </label>
+        <label>
+          Notes
+          <textarea name="notes"></textarea>
+        </label>
+        <button class="primary" type="submit">Save Application</button>
+      </form>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

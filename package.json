@@ -1,0 +1,14 @@
+{
+  "name": "applyflow",
+  "version": "0.1.0",
+  "description": "A local-first Chrome extension for tracking job applications and learning from the job search.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "configure": "node scripts/configure-extension.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

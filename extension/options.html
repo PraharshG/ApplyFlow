@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ApplyFlow Options</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand-mark">AF</div>
+        <div>
+          <h1>Options</h1>
+          <p>ApplyFlow settings</p>
+        </div>
+        <div class="spacer"></div>
+        <button id="dashboardButton" type="button">Dashboard</button>
+      </header>
+
+      <p id="statusLine" class="status-line">Ready.</p>
+
+      <section class="options-grid">
+        <form id="settingsForm" class="panel">
+          <div class="panel-body form-grid">
+            <div class="section-title">
+              <h2>Sync Settings</h2>
+            </div>
+            <div class="field-grid">
+              <label>
+                Gmail Days
+                <input name="daysBack" type="number" min="1" max="365" step="1">
+              </label>
+              <label>
+                Gmail Max
+                <input name="maxResults" type="number" min="1" max="100" step="1">
+              </label>
+            </div>
+            <div class="field-grid">
+              <label>
+                Follow-Up Days
+                <input name="followUpAfterDays" type="number" min="1" max="90" step="1">
+              </label>
+              <label>
+                Stale Days
+                <input name="staleAfterDays" type="number" min="1" max="180" step="1">
+              </label>
+            </div>
+            <button class="primary" type="submit">Save Settings</button>
+          </div>
+        </form>
+
+        <section class="panel">
+          <div class="panel-body form-grid">
+            <div class="section-title">
+              <h2>Gmail</h2>
+            </div>
+            <p id="oauthStatus" class="muted small"></p>
+            <p id="lastSync" class="muted small"></p>
+            <div class="toolbar">
+              <button id="authorizeButton" type="button">Authorize</button>
+              <button id="syncButton" class="primary" type="button">Sync Gmail</button>
+              <button id="clearTokenButton" type="button">Clear Token</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-body form-grid">
+            <div class="section-title">
+              <h2>Local Data</h2>
+            </div>
+            <p id="storageSummary" class="muted small"></p>
+            <button id="clearDataButton" class="danger" type="button">Clear Local Data</button>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
