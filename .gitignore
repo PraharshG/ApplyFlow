@@ -5,3 +5,5 @@ node_modules/
 coverage/
 dist/
 tmp/
+applyflow-applications-*.csv
+applyflow-backup-*.json

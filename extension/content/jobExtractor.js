@@ -1,4 +1,12 @@
 (function applyFlowExtractor() {
+  if (window.ApplyFlowExtractor?.version === 2) return;
+
+  const AUTO_CAPTURE_COOLDOWN_MS = 10 * 60 * 1000;
+  const APPLY_ACTION_PATTERN = /\b(apply now|apply for this job|apply to this job|easy apply|submit application|send application|complete application|finish application|confirm application)\b/i;
+  const GENERIC_SUBMIT_PATTERN = /\b(submit|send)\b/i;
+  const CONFIRMATION_PATTERN = /\b(thank you for applying|application submitted|application received|we received your application|your application has been received|thanks for applying)\b/i;
+  const JOB_PAGE_PATTERN = /\b(job|career|position|role|requisition|req|greenhouse|lever|workday|ashby|smartrecruiters|linkedin|indeed)\b/i;
+
   function extract() {
     const structured = extractStructuredJobPosting();
     const meta = extractMetaJobDetails();
@@ -209,5 +217,91 @@
     return String(value || '').replace(/\s+/g, ' ').trim();
   }
 
-  window.ApplyFlowExtractor = { extract };
+  function initAutoCapture() {
+    document.addEventListener('submit', (event) => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement)) return;
+      const text = clean(`${form.getAttribute('aria-label') || ''} ${form.innerText || ''}`);
+      if (shouldAutoCaptureAction(text)) {
+        scheduleAutoSave('Auto-captured after application form submit.');
+      }
+    }, true);
+
+    document.addEventListener('click', (event) => {
+      const target = event.target?.closest?.('button, a, input[type="button"], input[type="submit"], [role="button"]');
+      if (!target) return;
+      const text = clean(`${target.innerText || ''} ${target.value || ''} ${target.getAttribute('aria-label') || ''} ${target.getAttribute('title') || ''}`);
+      if (shouldAutoCaptureAction(text)) {
+        scheduleAutoSave(`Auto-captured after clicking "${text.slice(0, 60)}".`);
+      }
+    }, true);
+
+    setTimeout(() => {
+      if (CONFIRMATION_PATTERN.test(document.body?.innerText || '') && looksLikeApplicationPage()) {
+        scheduleAutoSave('Auto-captured from application confirmation page.');
+      }
+    }, 1500);
+  }
+
+  function scheduleAutoSave(note) {
+    window.clearTimeout(window.__applyFlowAutoSaveTimer);
+    window.__applyFlowAutoSaveTimer = window.setTimeout(() => autoSave(note), 1200);
+  }
+
+  function shouldAutoCaptureAction(text) {
+    if (!looksLikeApplicationPage()) return false;
+    if (APPLY_ACTION_PATTERN.test(text)) return true;
+    return GENERIC_SUBMIT_PATTERN.test(text) && hasStrongJobEvidence();
+  }
+
+  async function autoSave(note) {
+    if (!chrome?.runtime?.sendMessage) return;
+    const cooldownKey = `applyflow:auto:${window.location.origin}${window.location.pathname}${window.location.search}`;
+    const lastSavedAt = Number(sessionStorage.getItem(cooldownKey) || 0);
+    if (Date.now() - lastSavedAt < AUTO_CAPTURE_COOLDOWN_MS) return;
+
+    const application = extract();
+    if (!hasMinimumApplicationSignal(application)) return;
+    application.notes = [application.notes, note].filter(Boolean).join(' ');
+
+    try {
+      const response = await chrome.runtime.sendMessage({
+        type: 'autoSaveApplication',
+        application
+      });
+      if (response?.ok) sessionStorage.setItem(cooldownKey, String(Date.now()));
+    } catch {
+      // The page should never break because ApplyFlow auto-capture failed.
+    }
+  }
+
+  function hasMinimumApplicationSignal(application) {
+    return Boolean(
+      application.role
+      || application.company
+      || application.jobId
+      || JOB_PAGE_PATTERN.test(application.sourceUrl || '')
+      || CONFIRMATION_PATTERN.test(document.body?.innerText || '')
+    );
+  }
+
+  function looksLikeApplicationPage() {
+    return Boolean(
+      extractStructuredJobPosting().role
+      || JOB_PAGE_PATTERN.test(`${window.location.href} ${document.title}`)
+      || CONFIRMATION_PATTERN.test(document.body?.innerText || '')
+    );
+  }
+
+  function hasStrongJobEvidence() {
+    const application = extract();
+    return Boolean(
+      application.jobId
+      || (application.role && application.company)
+      || extractStructuredJobPosting().role
+    );
+  }
+
+  window.ApplyFlowExtractor = { version: 2, extract };
+  initAutoCapture();
 })();

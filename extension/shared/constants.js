@@ -25,7 +25,8 @@ export const RESPONSE_STATUSES = new Set([
 export const DEFAULT_SETTINGS = {
   gmail: {
     daysBack: 90,
-    maxResults: 25,
+    maxResults: 5000,
+    deepScan: true,
     lastSyncAt: null,
     lastSyncSummary: null
   },

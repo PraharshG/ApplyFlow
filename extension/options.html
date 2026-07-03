@@ -33,9 +33,13 @@
               </label>
               <label>
                 Gmail Max
-                <input name="maxResults" type="number" min="1" max="100" step="1">
+                <input name="maxResults" type="number" min="1" max="20000" step="1">
               </label>
             </div>
+            <label class="checkbox-field wide">
+              <input name="deepScan" type="checkbox">
+              Deep Scan
+            </label>
             <div class="field-grid">
               <label>
                 Follow-Up Days
@@ -55,6 +59,10 @@
             <div class="section-title">
               <h2>Gmail</h2>
             </div>
+            <label>
+              Extension ID
+              <input id="extensionIdInput" readonly>
+            </label>
             <p id="oauthStatus" class="muted small"></p>
             <p id="lastSync" class="muted small"></p>
             <div class="toolbar">

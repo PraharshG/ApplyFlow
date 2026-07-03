@@ -84,9 +84,19 @@ export function findDuplicateApplication(applications, candidate) {
     if (normalizedCandidate.sourceUrl && application.sourceUrl === normalizedCandidate.sourceUrl) return true;
     if (candidateKey && applicationDedupeKey(application) === candidateKey) return true;
 
-    const sameCompanyRole = slugText(application.company) === slugText(normalizedCandidate.company)
+    const sameCompanyRole = normalizedCandidate.company
+      && normalizedCandidate.role
+      && application.company
+      && application.role
+      && slugText(application.company) === slugText(normalizedCandidate.company)
       && slugText(application.role) === slugText(normalizedCandidate.role);
     const sameDate = application.appliedAt === normalizedCandidate.appliedAt;
+    const sameCompany = normalizedCandidate.company
+      && slugText(application.company) === slugText(normalizedCandidate.company);
+    const incomingStatusUpdate = normalizedCandidate.status && normalizedCandidate.status !== 'applied';
+    const incomingEmailUpdate = normalizedCandidate.emailMessageIds.length > 0 || Boolean(normalizedCandidate.contact);
+    if (sameCompany && incomingStatusUpdate && (!normalizedCandidate.role || !application.role)) return true;
+    if (sameCompanyRole && (incomingStatusUpdate || incomingEmailUpdate)) return true;
     return sameCompanyRole && sameDate;
   }) || null;
 }
@@ -100,6 +110,10 @@ export function mergeApplicationRecord(existing, incoming) {
     if (key === 'id' || key === 'createdAt') continue;
     if (Array.isArray(value)) {
       merged[key] = unique([...(base[key] || []), ...value]);
+      continue;
+    }
+    if (key === 'status' && value && value !== 'applied' && value !== base.status) {
+      merged[key] = value;
       continue;
     }
     if ((merged[key] == null || merged[key] === '') && value != null && value !== '') {

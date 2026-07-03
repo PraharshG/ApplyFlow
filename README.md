@@ -7,8 +7,9 @@ The extension is not published on the Chrome Web Store. It is designed to be loa
 ## Features
 
 - Capture job details from the active tab using `JobPosting` JSON-LD, meta tags, page titles, URL parameters, and common job-board hints.
+- Auto-capture applications from job pages when you click application submit/apply actions or land on confirmation pages.
 - Save and edit application records locally in `chrome.storage.local`.
-- Sync Gmail application confirmations through Chrome Identity and the Gmail API after you configure your own Google OAuth client.
+- Sync Gmail application confirmations and direct employer/ATS replies through Chrome Identity and the Gmail API after you configure your own Google OAuth client.
 - Export all records as CSV or JSON; import JSON backups back into the local store.
 - View dashboard analytics for pipeline status, response rate, follow-ups, stale applications, source effectiveness, salary ranges, locations, companies, role keywords, variant performance, timing, keyword gaps, and market clusters.
 
@@ -110,15 +111,27 @@ npm run configure
 
 The OAuth client ID is user-specific configuration. It is not a secret, but avoid committing your personal manifest change unless you intend to share that client ID.
 
+### Gmail OAuth Troubleshooting
+
+If Google shows an OAuth error page with request details like `scope=https://www.googleapis.com/auth/gmail.readonly`, check these items:
+
+- The Google Cloud OAuth client application type must be Chrome Extension, not Web application or Desktop app.
+- The extension ID in Google Cloud must exactly match the Extension ID shown on the ApplyFlow Options page.
+- After changing `.env.local`, run `npm run configure`, then reload ApplyFlow in `chrome://extensions`.
+- If your Google Cloud OAuth consent screen is in Testing mode, add your Gmail account under Audience/Test users.
+- If you loaded ApplyFlow from a different folder or Chrome profile, Chrome may assign a different unpacked extension ID. Create a new Chrome Extension OAuth client for the new ID or keep using the same local path/profile.
+
+Chrome's OAuth manifest docs also recommend setting an extension `key` when you need a stable extension ID during development.
+
 ## Usage
 
 Capture a job from a website:
 
 1. Open a job posting in Chrome.
-2. Click the ApplyFlow extension icon.
-3. Click Capture Page.
-4. Review or edit the detected fields.
-5. Click Save Application.
+2. Apply normally.
+3. ApplyFlow will try to auto-save when you click an application submit/apply action or when the site shows an application confirmation page.
+4. Use the popup Capture Page button only as a manual fallback when a site blocks or hides enough job details that auto-capture cannot infer them.
+5. Review or edit the saved record in the dashboard.
 
 Add resume and cover-letter variant names when you want ApplyFlow to compare which materials produce better response rates.
 
@@ -126,8 +139,14 @@ Use Gmail sync:
 
 1. Finish the Gmail setup above.
 2. Open the popup or Options page.
-3. Click Sync Gmail.
-4. Review imported applications in the dashboard.
+3. Keep Deep Scan enabled when you want the most complete import. It scans broad recent Gmail results first, then falls back to targeted job/recruiter searches.
+4. Adjust Gmail Days and Gmail Max if needed. Gmail Max defaults to 5,000 and can be raised to 20,000 total discovered emails; Gmail itself is still paged in 500-message chunks.
+5. Click Sync Gmail.
+6. Review imported applications and status updates in the dashboard.
+
+Gmail sync searches broad recent mail, confirmations, ATS senders, recruiter replies, interview/assessment messages, rejection updates, and offer messages. Multiple emails for the same company and role are merged into one application record when they represent later replies or status updates.
+
+Graduate admissions and university-program marketing emails are filtered out during Gmail sync. When sync finds older imported rows that match those non-job patterns, it removes them from local ApplyFlow storage and reports the count in the Options status line.
 
 Export data:
 

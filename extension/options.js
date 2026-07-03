@@ -1,9 +1,11 @@
+import { describeGmailAuthError } from './shared/gmail.js';
 import { getApplications, getSettings, saveSettings, clearAllLocalData } from './shared/storage.js';
 
 const OAUTH_PLACEHOLDER = 'REPLACE_WITH_GOOGLE_OAUTH_CLIENT_ID';
 const form = document.querySelector('#settingsForm');
 const statusLine = document.querySelector('#statusLine');
 const oauthStatus = document.querySelector('#oauthStatus');
+const extensionIdInput = document.querySelector('#extensionIdInput');
 const lastSync = document.querySelector('#lastSync');
 const storageSummary = document.querySelector('#storageSummary');
 const authorizeButton = document.querySelector('#authorizeButton');
@@ -28,6 +30,7 @@ function bindEvents() {
       gmail: {
         daysBack: Number(form.elements.daysBack.value),
         maxResults: Number(form.elements.maxResults.value),
+        deepScan: form.elements.deepScan.checked,
         lastSyncAt: settings.gmail.lastSyncAt,
         lastSyncSummary: settings.gmail.lastSyncSummary
       },
@@ -43,7 +46,12 @@ function bindEvents() {
   authorizeButton.addEventListener('click', async () => {
     await withBusy(authorizeButton, 'Authorizing...', async () => {
       ensureConfigured();
-      const result = await chrome.identity.getAuthToken({ interactive: true });
+      const result = await chrome.identity.getAuthToken({
+        interactive: true,
+        enableGranularPermissions: true
+      }).catch((error) => {
+        throw new Error(describeGmailAuthError(error));
+      });
       const token = typeof result === 'string' ? result : result?.token;
       if (!token) throw new Error('Google authorization did not return an access token.');
       setStatus('Gmail authorization is ready.', 'success');
@@ -57,11 +65,12 @@ function bindEvents() {
         options: {
           interactive: true,
           daysBack: Number(form.elements.daysBack.value),
-          maxResults: Number(form.elements.maxResults.value)
+          maxResults: Number(form.elements.maxResults.value),
+          deepScan: form.elements.deepScan.checked
         }
       });
       const summary = response.result;
-      setStatus(`Gmail sync complete: ${summary.created} new, ${summary.updated} updated.`, 'success');
+      setStatus(`Gmail sync complete: ${summary.created} new, ${summary.updated} updated, ${summary.parsed} parsed from ${summary.scanned} scanned, ${summary.removedNoise || 0} ads removed.`, 'success');
       await refresh();
     });
   });
@@ -90,13 +99,15 @@ async function refresh() {
   const applications = await getApplications();
   form.elements.daysBack.value = settings.gmail.daysBack;
   form.elements.maxResults.value = settings.gmail.maxResults;
+  form.elements.deepScan.checked = settings.gmail.deepScan;
   form.elements.followUpAfterDays.value = settings.dashboard.followUpAfterDays;
   form.elements.staleAfterDays.value = settings.dashboard.staleAfterDays;
 
   const clientId = chrome.runtime.getManifest().oauth2?.client_id || '';
   const configured = clientId && clientId !== OAUTH_PLACEHOLDER && !clientId.includes('REPLACE_WITH');
+  extensionIdInput.value = chrome.runtime.id;
   oauthStatus.textContent = configured
-    ? `OAuth client configured: ...${clientId.slice(-28)}`
+    ? `OAuth client configured: ...${clientId.slice(-28)}. In Google Cloud, the OAuth client application type must be Chrome Extension and the extension ID must match the value above.`
     : 'OAuth client not configured. Add .env.local, run npm run configure, then reload the extension.';
   lastSync.textContent = settings.gmail.lastSyncAt
     ? `Last sync: ${new Date(settings.gmail.lastSyncAt).toLocaleString()}`
